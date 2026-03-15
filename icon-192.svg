@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="80" fill="#1e1208"/>
+  <rect width="512" height="512" rx="80" fill="#2a1a08" opacity="0.5"/>
+  <!-- Coffee cup body -->
+  <rect x="156" y="220" width="200" height="160" rx="20" fill="#e8a030"/>
+  <!-- Cup handle -->
+  <path d="M356 260 Q420 260 420 310 Q420 360 356 360" fill="none" stroke="#e8a030" stroke-width="28" stroke-linecap="round"/>
+  <!-- Steam lines -->
+  <path d="M216 180 Q226 155 216 130" fill="none" stroke="#c4976a" stroke-width="12" stroke-linecap="round"/>
+  <path d="M256 170 Q266 145 256 120" fill="none" stroke="#c4976a" stroke-width="12" stroke-linecap="round"/>
+  <path d="M296 180 Q306 155 296 130" fill="none" stroke="#c4976a" stroke-width="12" stroke-linecap="round"/>
+  <!-- Saucer -->
+  <ellipse cx="256" cy="390" rx="130" ry="22" fill="#c4976a"/>
+  <!-- Text: CC -->
+  <text x="256" y="315" font-family="Arial" font-weight="900" font-size="72" fill="#1e1208" text-anchor="middle">☕</text>
+</svg>

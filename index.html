@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<link rel="manifest" href="manifest.json"/>
+<link rel="apple-touch-icon" href="icon-192.png"/>
+<meta name="apple-mobile-web-app-title" content="Coffee Calc"/>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"/>
+<meta name="theme-color" content="#110a00"/>
+<meta name="mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<title>Coffee Calc</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{--bg:#110a00;--card:#1e1208;--card2:#2a1a08;--border:#3d2a12;--text:#f5e6d0;--muted:#9a7a55;--soft:#c4976a;--amber:#e8a030;--green:#4caf7d;--red:#e05555;--cream:#f5e6d0;--espresso:#2c1a08}
+html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:'Segoe UI',system-ui,-apple-system,sans-serif}
+#app{height:100%;display:flex;flex-direction:column}
+.topbar{background:var(--card);border-bottom:1px solid var(--border);padding:10px 14px;display:flex;align-items:center;flex-shrink:0;gap:8px}
+.shop-icon{width:34px;height:34px;background:var(--amber);border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.shop-name-display{display:flex;align-items:center;gap:6px;flex:1;min-width:0;cursor:pointer}
+.shop-name-text{font-size:15px;font-weight:800;color:var(--amber);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.shop-name-edit{display:none;flex:1;gap:6px}
+.pages{flex:1;overflow:hidden;position:relative}
+.page{position:absolute;inset:0;overflow-y:auto;padding:13px 13px 86px;display:none;flex-direction:column;gap:12px}
+.page.active{display:flex}
+.bottomnav{background:var(--card);border-top:1px solid var(--border);display:flex;flex-shrink:0;padding-bottom:env(safe-area-inset-bottom,4px)}
+.nav-btn{flex:1;display:flex;flex-direction:column;align-items:center;gap:1px;background:none;border:none;padding:8px 2px 5px;color:var(--muted);font-size:9px;cursor:pointer;line-height:1.3}
+.nav-btn.active{color:var(--amber);font-weight:700}
+.nav-icon{font-size:19px;line-height:1}
+.card{background:var(--card);border:1px solid var(--border);border-radius:13px;padding:14px}
+.card-accent{border-left:3px solid var(--amber)}
+.sec{font-size:11px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.07em;margin-bottom:9px;display:flex;align-items:center;gap:6px}
+.inp{background:var(--espresso);border:1px solid var(--border);border-radius:9px;color:var(--text);padding:10px 12px;width:100%;font-size:14px;outline:none;-webkit-appearance:none;appearance:none}
+.inp:focus{border-color:var(--amber)}
+select.inp{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath fill='%239a7a55' d='M5 6L0 0h10z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;padding-right:26px}
+select.inp option{background:#1e1208}
+input[type=number].inp{-moz-appearance:textfield}
+input[type=number].inp::-webkit-inner-spin-button{-webkit-appearance:none}
+.lbl{font-size:12px;color:var(--soft);display:block;margin-bottom:4px;font-weight:500}
+.field{margin-bottom:11px}
+.btn{border:none;border-radius:10px;padding:11px 16px;font-size:14px;font-weight:700;cursor:pointer;width:100%;transition:opacity .15s}
+.btn:active{opacity:.8}
+.btn-amber{background:var(--amber);color:#1a0f00}
+.btn-ghost{background:var(--card2);border:1px solid var(--border);color:var(--text)}
+.btn-sm{padding:6px 11px;font-size:12px;border-radius:8px;width:auto}
+.stat{background:var(--card2);border:1px solid var(--border);border-radius:11px;padding:12px}
+.stat-lbl{font-size:11px;color:var(--muted);margin-bottom:4px}
+.stat-val{font-size:16px;font-weight:800;line-height:1.1}
+.stat-sub{font-size:10px;color:var(--muted);margin-top:2px}
+.prod-card{background:var(--card2);border:1px solid var(--border);border-radius:11px;padding:12px;margin-bottom:9px}
+.prod-head{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px}
+.prod-actions{display:flex;gap:6px;margin-top:8px;padding-top:8px;border-top:1px solid var(--border)}
+.ing-block{background:var(--espresso);border:1px solid var(--border);border-radius:10px;padding:11px;margin-bottom:8px}
+.chip{display:inline-flex;align-items:center;gap:4px;font-size:11px;padding:3px 8px;border-radius:20px;font-weight:600}
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:300;display:flex;align-items:flex-end;justify-content:center}
+.modal-box{background:var(--card);border:1px solid var(--border);border-radius:20px 20px 0 0;width:100%;max-width:500px;max-height:94vh;overflow-y:auto;padding:17px 14px 30px}
+.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.modal-title{font-size:16px;font-weight:800;color:var(--amber)}
+.modal-x{background:var(--card2);border:none;color:var(--muted);width:28px;height:28px;border-radius:7px;font-size:15px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.bep-row{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--border);font-size:13px}
+.bep-row:last-child{border:none}
+.mbar-wrap{margin:7px 0 4px;background:var(--border);border-radius:4px;height:7px;overflow:hidden}
+.mbar{height:100%;border-radius:4px;transition:width .5s}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.empty{padding:44px 16px;text-align:center;color:var(--muted)}
+.empty-icon{font-size:42px;margin-bottom:10px}
+.divider{height:1px;background:var(--border);margin:10px 0}
+.info-box{background:var(--card2);border:1px solid var(--border);border-radius:9px;padding:10px 12px;font-size:12px;color:var(--muted);line-height:1.7}
+/* Bahan baku card */
+.bb-card{background:var(--card2);border:1px solid var(--border);border-radius:11px;padding:13px;margin-bottom:9px}
+.bb-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:10px}
+.bb-name{font-size:14px;font-weight:700;color:var(--cream);line-height:1.3}
+.bb-cat{font-size:11px;color:var(--muted);margin-top:2px}
+.bb-body{background:var(--espresso);border-radius:9px;padding:10px}
+.formula-box{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:6px}
+.result-pill{background:var(--amber)22;border:1px solid var(--amber)55;border-radius:7px;padding:5px 11px;font-size:13px;font-weight:900;color:var(--amber)}
+/* Purchase modal box */
+.buy-box{background:var(--espresso);border:1px solid var(--border);border-radius:10px;padding:13px;margin-bottom:12px}
+.buy-preview{background:var(--amber)15;border:1px solid var(--amber)40;border-radius:9px;padding:12px;margin-top:11px;text-align:center}
+.buy-preview-val{font-size:22px;font-weight:900;color:var(--amber);margin:4px 0}
+.buy-preview-formula{font-size:11px;color:var(--soft)}
+/* Ingredient block in product modal */
+.ing-detail{background:var(--card2);border-radius:8px;padding:9px;margin-top:7px}
+::-webkit-scrollbar{width:3px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="topbar">
+    <div class="shop-icon">☕</div>
+    <div class="shop-name-display" id="shop-display" onclick="toggleEditName()">
+      <span class="shop-name-text" id="shop-name-text">My Coffee Shop</span>
+      <span style="font-size:12px;color:var(--muted)">✏️</span>
+    </div>
+    <div class="shop-name-edit" id="shop-edit-form">
+      <input class="inp" id="shop-name-input" style="font-size:13px;font-weight:700;flex:1"/>
+      <button class="btn btn-amber btn-sm" onclick="saveShopName()">✓</button>
+      <button class="btn btn-ghost btn-sm" onclick="cancelEditName()">✕</button>
+    </div>
+  </div>
+  <div class="pages">
+    <div class="page active" id="page-bahan"></div>
+    <div class="page" id="page-hpp"></div>
+    <div class="page" id="page-bep"></div>
+    <div class="page" id="page-summary"></div>
+  </div>
+  <nav class="bottomnav">
+    <button class="nav-btn active" id="nav-bahan" onclick="gotoPage('bahan')"><span class="nav-icon">🥬</span>Bahan Baku</button>
+    <button class="nav-btn" id="nav-hpp" onclick="gotoPage('hpp')"><span class="nav-icon">🧮</span>HPP</button>
+    <button class="nav-btn" id="nav-bep" onclick="gotoPage('bep')"><span class="nav-icon">📊</span>BEP</button>
+    <button class="nav-btn" id="nav-summary" onclick="gotoPage('summary')"><span class="nav-icon">📋</span>Ringkasan</button>
+  </nav>
+</div>
+<div id="modal-root"></div>
+
+<script>
+// ─────────────── STORAGE ───────────────────────────────────────
+const LS={
+  get:(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch{return d}},
+  set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}}
+};
+
+// ─────────────── CONSTANTS ─────────────────────────────────────
+const CAT_ICONS={'Kopi':'☕','Susu & Dairy':'🥛','Sirup & Topping':'🍯','Gula & Pemanis':'🍬','Air & Es':'🧊','Tepung & Bubuk':'🌾','Kemasan':'📦','Lainnya':'📌'};
+const BB_CATS=Object.keys(CAT_ICONS);
+const PROD_CATS=['Hot Coffee','Cold Coffee','Non Coffee','Snack','Other'];
+const BUY_UNITS=['g','kg','ml','L','pcs','bungkus','botol','karton','lusin','buah','lembar','sdm','sdt','porsi'];
+
+// Unit konversi: kg → g (×1000), L → ml (×1000)
+const CONV={'kg':{base:'g',f:1000},'L':{base:'ml',f:1000},'liter':{base:'ml',f:1000}};
+const baseUnit=u=>CONV[u]?.base||u;
+const convF=u=>CONV[u]?.f||1;
+
+// RUMUS UTAMA: Harga per satuan dasar
+// Contoh: beli 1 kg seharga Rp 200.000
+//   → 200.000 ÷ (1 × 1000) = Rp 200 per gram
+function hpp_perBase(b){
+  if(!b||!b.buyQty||!b.buyPrice)return 0;
+  return b.buyPrice/(b.buyQty*convF(b.buyUnit));
+}
+
+// ─────────────── DEFAULT DATA ──────────────────────────────────
+// Model baru: {id, name, category, buyQty, buyUnit, buyPrice, note}
+const DEF_BAHANS=[
+  {id:1, name:'Coffee Beans Robusta',  category:'Kopi',         buyQty:1,    buyUnit:'kg',    buyPrice:80000,  note:''},
+  {id:2, name:'Coffee Beans Arabica',  category:'Kopi',         buyQty:200,  buyUnit:'g',     buyPrice:70000,  note:'Specialty'},
+  {id:3, name:'Susu Segar Full Cream', category:'Susu & Dairy', buyQty:1,    buyUnit:'L',     buyPrice:18000,  note:''},
+  {id:4, name:'Susu Kental Manis',     category:'Susu & Dairy', buyQty:500,  buyUnit:'ml',    buyPrice:14000,  note:''},
+  {id:5, name:'Creamer Bubuk',         category:'Susu & Dairy', buyQty:500,  buyUnit:'g',     buyPrice:60000,  note:''},
+  {id:6, name:'Gula Pasir',            category:'Gula & Pemanis',buyQty:1,   buyUnit:'kg',    buyPrice:14000,  note:''},
+  {id:7, name:'Gula Aren Cair',        category:'Gula & Pemanis',buyQty:500, buyUnit:'ml',    buyPrice:25000,  note:''},
+  {id:8, name:'Sirup Hazelnut',        category:'Sirup & Topping',buyQty:750,buyUnit:'ml',    buyPrice:30000,  note:''},
+  {id:9, name:'Sirup Vanilla',         category:'Sirup & Topping',buyQty:750,buyUnit:'ml',    buyPrice:26000,  note:''},
+  {id:10,name:'Matcha Powder',         category:'Tepung & Bubuk',buyQty:100, buyUnit:'g',     buyPrice:180000, note:'Premium'},
+  {id:11,name:'Coklat Bubuk',          category:'Tepung & Bubuk',buyQty:200, buyUnit:'g',     buyPrice:40000,  note:''},
+  {id:12,name:'Es Batu',               category:'Air & Es',     buyQty:1,    buyUnit:'kg',    buyPrice:3000,   note:''},
+  {id:13,name:'Air Mineral',           category:'Air & Es',     buyQty:1500, buyUnit:'ml',    buyPrice:6000,   note:''},
+  {id:14,name:'Cup Plastik 16oz',      category:'Kemasan',      buyQty:50,   buyUnit:'pcs',   buyPrice:40000,  note:''},
+  {id:15,name:'Sedotan',               category:'Kemasan',      buyQty:100,  buyUnit:'pcs',   buyPrice:5000,   note:''},
+  {id:16,name:'Kantong Kertas',        category:'Kemasan',      buyQty:50,   buyUnit:'pcs',   buyPrice:15000,  note:''},
+];
+
+// Bantu buat ingredient dengan harga otomatis dari master
+function mkIng(defBahans, id, qty){
+  const b=defBahans.find(x=>x.id===id);
+  if(!b)return{bahanId:id,name:'',qty,unit:'g',pricePerUnit:0};
+  return{bahanId:b.id,name:b.name,qty,unit:baseUnit(b.buyUnit),pricePerUnit:hpp_perBase(b)};
+}
+
+const DEF_PRODS=[
+  {id:1,name:'Espresso',category:'Hot Coffee',sellPrice:25000,
+   ingredients:[mkIng(DEF_BAHANS,1,18),mkIng(DEF_BAHANS,13,30)],
+   labor:1000,overhead:1500,packaging:800},
+  {id:2,name:'Cappuccino',category:'Hot Coffee',sellPrice:35000,
+   ingredients:[mkIng(DEF_BAHANS,1,18),mkIng(DEF_BAHANS,3,120)],
+   labor:1500,overhead:2000,packaging:800},
+  {id:3,name:'Es Kopi Susu',category:'Cold Coffee',sellPrice:30000,
+   ingredients:[mkIng(DEF_BAHANS,2,18),mkIng(DEF_BAHANS,4,30),mkIng(DEF_BAHANS,12,100)],
+   labor:1000,overhead:1500,packaging:1600},
+  {id:4,name:'Matcha Latte',category:'Non Coffee',sellPrice:38000,
+   ingredients:[mkIng(DEF_BAHANS,10,5),mkIng(DEF_BAHANS,3,150),mkIng(DEF_BAHANS,6,10)],
+   labor:1500,overhead:2000,packaging:1600},
+];
+
+// ─────────────── STATE ─────────────────────────────────────────
+let S={
+  page:'bahan',
+  shopName: LS.get('cc_name','My Coffee Shop'),
+  bahans:   LS.get('cc_b3', DEF_BAHANS),
+  products: LS.get('cc_p3', DEF_PRODS),
+  bep: LS.get('cc_bep3',{
+    fixedCosts:[
+      {id:1,name:'Sewa Tempat',amount:3000000,period:'bulan'},
+      {id:2,name:'Gaji Karyawan',amount:2500000,period:'bulan'},
+      {id:3,name:'Listrik & Air',amount:800000,period:'bulan'},
+      {id:4,name:'Internet & WiFi',amount:200000,period:'bulan'},
+    ],
+    targetDays:26,
+  }),
+  bahanSearch:'',
+  bahanCat:'Semua',
+};
+function persist(){
+  LS.set('cc_name',S.shopName);
+  LS.set('cc_b3',S.bahans);
+  LS.set('cc_p3',S.products);
+  LS.set('cc_bep3',S.bep);
+}
+
+// ─────────────── HELPERS ───────────────────────────────────────
+const IDR=n=>new Intl.NumberFormat('id-ID',{style:'currency',currency:'IDR',minimumFractionDigits:0}).format(Math.round(n));
+const IDRX=n=>{const r=Math.round(n*100)/100;return r===Math.round(r)?IDR(r):'Rp '+r.toFixed(2)};
+const Nf=n=>new Intl.NumberFormat('id-ID').format(n);
+const uid=()=>Date.now()+Math.floor(Math.random()*9999);
+function calcHPP(p){return p.ingredients.reduce((s,i)=>s+(i.qty*i.pricePerUnit),0)+(p.labor||0)+(p.overhead||0)+(p.packaging||0)}
+function calcMargin(p){const h=calcHPP(p);return p.sellPrice>0?((p.sellPrice-h)/p.sellPrice*100):0}
+function mCol(m){return m>=50?'var(--green)':m>=30?'var(--amber)':m>=15?'var(--soft)':'var(--red)'}
+function mLbl(m){return m>=50?'Sangat Baik':m>=30?'Baik':m>=15?'Cukup':'Kurang'}
+function totalFC(){return S.bep.fixedCosts.reduce((s,c)=>s+c.amount,0)}
+function avgSP(){return S.products.length?S.products.reduce((s,p)=>s+p.sellPrice,0)/S.products.length:0}
+function avgHPP(){return S.products.length?S.products.reduce((s,p)=>s+calcHPP(p),0)/S.products.length:0}
+function bepUnits(){const s=avgSP(),h=avgHPP();return s>h?totalFC()/(s-h):Infinity}
+function bepRev(){return bepUnits()*avgSP()}
+function bepDay(){return bepUnits()/(S.bep.targetDays||26)}
+
+// ─────────────── RENDER ENGINE ─────────────────────────────────
+function render(){
+  document.getElementById('shop-name-text').textContent=S.shopName;
+  document.title=S.shopName+' · Coffee Calc';
+  ['bahan','hpp','bep','summary'].forEach(p=>{
+    const el=document.getElementById('page-'+p);
+    const nb=document.getElementById('nav-'+p);
+    const on=p===S.page;
+    el.classList.toggle('active',on);
+    nb.classList.toggle('active',on);
+    if(on) el.innerHTML={bahan:rBahan,hpp:rHPP,bep:rBEP,summary:rSummary}[p]();
+  });
+}
+function reR(p){const el=document.getElementById('page-'+p);if(el&&el.classList.contains('active'))el.innerHTML={bahan:rBahan,hpp:rHPP,bep:rBEP,summary:rSummary}[p]();}
+
+// ═══════════════════════════════════════════════════════════════
+// PAGE: BAHAN BAKU
+// ═══════════════════════════════════════════════════════════════
+function rBahan(){
+  const cats=['Semua',...BB_CATS];
+  const list=S.bahans
+    .filter(b=>S.bahanCat==='Semua'||b.category===S.bahanCat)
+    .filter(b=>!S.bahanSearch||b.name.toLowerCase().includes(S.bahanSearch.toLowerCase()));
+
+  const tabs=cats.map(c=>`
+    <button onclick="setBBCat('${c}')" style="padding:5px 12px;border-radius:20px;border:none;font-size:11px;font-weight:600;cursor:pointer;white-space:nowrap;
+      background:${S.bahanCat===c?'var(--amber)':'var(--card2)'};color:${S.bahanCat===c?'#1a0f00':'var(--muted)'}">
+      ${c==='Semua'?'🗂 Semua':(CAT_ICONS[c]||'')+' '+c}
+    </button>`).join('');
+
+  const cards=list.length?list.map(b=>{
+    const ppb=hpp_perBase(b);
+    const bu=baseUnit(b.buyUnit);
+    const cf=convF(b.buyUnit);
+    // Formula string yang ditampilkan
+    const formulaLeft=cf>1
+      ?`${IDR(b.buyPrice)} ÷ (${Nf(b.buyQty)} ${b.buyUnit} × ${Nf(cf)})`
+      :`${IDR(b.buyPrice)} ÷ ${Nf(b.buyQty)} ${b.buyUnit}`;
+
+    return `<div class="bb-card">
+      <div class="bb-top">
+        <div style="flex:1;min-width:0">
+          <div class="bb-name">${CAT_ICONS[b.category]||'📌'} ${b.name}</div>
+          <div class="bb-cat">${b.category}${b.note?' · '+b.note:''}</div>
+        </div>
+        <div style="display:flex;gap:5px;flex-shrink:0">
+          <button onclick="openEditBahan(${b.id})" style="background:var(--card);border:1px solid var(--border);color:var(--soft);padding:4px 9px;border-radius:7px;font-size:11px;cursor:pointer">✏️</button>
+          <button onclick="delBahan(${b.id})" style="background:var(--red)15;border:1px solid var(--red)30;color:var(--red);padding:4px 9px;border-radius:7px;font-size:11px;cursor:pointer">🗑️</button>
+        </div>
+      </div>
+      <div class="bb-body">
+        <div style="font-size:11px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.05em;margin-bottom:7px">📦 Data Pembelian</div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:9px">
+          <span style="font-size:13px;color:var(--text)">Beli <strong style="color:var(--cream)">${Nf(b.buyQty)} ${b.buyUnit}</strong></span>
+          <span style="color:var(--muted);font-size:12px">seharga</span>
+          <span style="font-size:14px;font-weight:800;color:var(--cream)">${IDR(b.buyPrice)}</span>
+        </div>
+        <div style="height:1px;background:var(--border);margin-bottom:9px"></div>
+        <div style="font-size:11px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px">🧮 Harga per Satuan (Otomatis)</div>
+        <div class="formula-box">
+          <span style="font-size:12px;color:var(--muted)">${formulaLeft} =</span>
+          <div class="result-pill">${IDRX(ppb)} / ${bu}</div>
+        </div>
+        ${cf>1?`<div style="font-size:11px;color:var(--muted);margin-top:5px;line-height:1.6">💡 ${b.buyUnit} dikonversi ke ${bu} (1 ${b.buyUnit} = ${Nf(cf)} ${bu})</div>`:''}
+      </div>
+    </div>`;
+  }).join(''):`<div class="empty"><div class="empty-icon">🌿</div><p>Tidak ada bahan baku</p></div>`;
+
+  const totalBahans=S.bahans.length;
+  const totalNilai=S.bahans.reduce((s,b)=>s+b.buyPrice,0);
+
+  return `
+  <div style="display:flex;justify-content:space-between;align-items:center">
+    <div>
+      <div style="font-size:18px;font-weight:800">Master Bahan Baku</div>
+      <div style="font-size:12px;color:var(--muted)">${totalBahans} bahan terdaftar</div>
+    </div>
+    <button class="btn btn-amber" style="width:auto;padding:8px 14px;font-size:13px" onclick="openAddBahan()">+ Bahan</button>
+  </div>
+
+  <div class="info-box">
+    💡 <strong style="color:var(--amber)">Cara kerja:</strong> Isi jumlah & harga beli (mis: <em>1 kg = Rp 200.000</em>). Sistem otomatis hitung <strong style="color:var(--cream)">Rp 200/g</strong>. Saat input produk di HPP, cukup isi berapa gram yang dipakai — biaya langsung terhitung otomatis.
+  </div>
+
+  <div class="grid2">
+    <div class="stat"><div class="stat-lbl">Total Bahan</div><div class="stat-val" style="color:var(--amber)">${totalBahans}</div><div class="stat-sub">item</div></div>
+    <div class="stat"><div class="stat-lbl">Total Nilai Beli</div><div class="stat-val" style="color:var(--soft);font-size:13px">${IDR(totalNilai)}</div></div>
+  </div>
+
+  <div style="display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none">${tabs}</div>
+
+  <div style="position:relative">
+    <span style="position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--muted);pointer-events:none">🔍</span>
+    <input class="inp" style="padding-left:32px" placeholder="Cari bahan baku..." value="${S.bahanSearch}" oninput="S.bahanSearch=this.value;reR('bahan')"/>
+  </div>
+
+  ${cards}`;
+}
+
+// ─────────────── BAHAN MODAL ───────────────────────────────────
+let _eb=null;
+function openAddBahan(){_eb={id:null,name:'',category:'Kopi',buyQty:1,buyUnit:'kg',buyPrice:0,note:''};showBahanModal()}
+function openEditBahan(id){_eb=JSON.parse(JSON.stringify(S.bahans.find(b=>b.id===id)));showBahanModal()}
+
+function bbPreviewHTML(b){
+  if(!b.buyQty||!b.buyPrice)
+    return `<div style="font-size:13px;color:var(--muted);padding:4px 0">Isi jumlah & harga beli untuk melihat hasil kalkulasi...</div>`;
+  const ppb=hpp_perBase(b);
+  const bu=baseUnit(b.buyUnit);
+  const cf=convF(b.buyUnit);
+  const formula=cf>1
+    ?`${IDR(b.buyPrice)} ÷ (${Nf(b.buyQty)} ${b.buyUnit} × ${Nf(cf)})`
+    :`${IDR(b.buyPrice)} ÷ ${Nf(b.buyQty)} ${b.buyUnit}`;
+  return `
+    <div style="font-size:11px;color:var(--muted);margin-bottom:4px">🧮 Harga per satuan (dihitung otomatis)</div>
+    <div style="font-size:22px;font-weight:900;color:var(--amber);margin:4px 0">${IDRX(ppb)} <span style="font-size:14px;font-weight:600">/ ${bu}</span></div>
+    <div style="font-size:11px;color:var(--soft)">${formula}</div>
+    ${cf>1?`<div style="font-size:10px;color:var(--muted);margin-top:2px">( 1 ${b.buyUnit} = ${Nf(cf)} ${bu} )</div>`:''}`;
+}
+
+function showBahanModal(){
+  const b=_eb;
+  openModal(`<div class="modal-box">
+    <div class="modal-head">
+      <span class="modal-title">${b.id?'Edit':'Tambah'} Bahan Baku</span>
+      <button class="modal-x" onclick="closeModal()">✕</button>
+    </div>
+
+    <div class="field">
+      <label class="lbl">Nama Bahan</label>
+      <input class="inp" value="${b.name}" oninput="_eb.name=this.value" placeholder="Contoh: Coffee Beans Arabica..."/>
+    </div>
+    <div class="grid2" style="margin-bottom:12px">
+      <div><label class="lbl">Kategori</label>
+        <select class="inp" onchange="_eb.category=this.value">
+          ${BB_CATS.map(c=>`<option ${b.category===c?'selected':''}>${c}</option>`).join('')}
+        </select></div>
+      <div><label class="lbl">Catatan (opsional)</label>
+        <input class="inp" value="${b.note||''}" oninput="_eb.note=this.value" placeholder="Merek, kualitas..."/></div>
+    </div>
+
+    <div class="buy-box">
+      <div style="font-size:11px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.06em;margin-bottom:11px">📦 Isi Data Pembelian</div>
+
+      <div style="display:flex;gap:8px;margin-bottom:10px">
+        <div style="flex:1.2">
+          <label class="lbl">Jumlah yang dibeli</label>
+          <input class="inp" id="bb-qty" type="number" value="${b.buyQty||''}" oninput="_eb.buyQty=+this.value;updBBPrev()" placeholder="Contoh: 1"/>
+        </div>
+        <div style="flex:1">
+          <label class="lbl">Satuan beli</label>
+          <select class="inp" id="bb-unit" onchange="_eb.buyUnit=this.value;updBBPrev()">
+            ${BUY_UNITS.map(u=>`<option ${b.buyUnit===u?'selected':''}>${u}</option>`).join('')}
+          </select>
+        </div>
+      </div>
+      <div class="field" style="margin-bottom:0">
+        <label class="lbl">Harga beli total (Rp)</label>
+        <input class="inp" id="bb-price" type="number" value="${b.buyPrice||''}" oninput="_eb.buyPrice=+this.value;updBBPrev()" placeholder="Contoh: 200000"/>
+      </div>
+      <div class="buy-preview" id="bb-prev">${bbPreviewHTML(b)}</div>
+    </div>
+
+    <button class="btn btn-amber" onclick="saveBahan()">💾 Simpan Bahan Baku</button>
+  </div>`);
+}
+
+function updBBPrev(){
+  const el=document.getElementById('bb-prev');
+  if(el)el.innerHTML=bbPreviewHTML(_eb);
+}
+function saveBahan(){
+  if(!_eb.name.trim())return alert('Nama bahan wajib diisi');
+  if(!_eb.buyQty||_eb.buyQty<=0)return alert('Jumlah beli harus lebih dari 0');
+  if(!_eb.buyPrice||_eb.buyPrice<=0)return alert('Harga beli harus diisi');
+  const newPPB=hpp_perBase(_eb);
+  if(_eb.id){
+    const idx=S.bahans.findIndex(b=>b.id===_eb.id);
+    const oldPPB=hpp_perBase(S.bahans[idx]);
+    S.bahans[idx]=_eb;
+    // Jika harga per satuan berubah → update semua produk yang pakai bahan ini
+    if(Math.abs(oldPPB-newPPB)>0.0001){
+      S.products.forEach(p=>p.ingredients.forEach(i=>{
+        if(i.bahanId===_eb.id){i.pricePerUnit=newPPB;i.unit=baseUnit(_eb.buyUnit)}
+      }));
+    }
+  } else {
+    _eb.id=uid();
+    S.bahans.push(_eb);
+  }
+  persist();closeModal();render();
+}
+function delBahan(id){
+  const used=S.products.some(p=>p.ingredients.some(i=>i.bahanId===id));
+  if(!confirm(used?'Bahan ini dipakai di produk. Hapus tetap?':'Hapus bahan ini?'))return;
+  S.bahans=S.bahans.filter(b=>b.id!==id);
+  persist();reR('bahan');
+}
+function setBBCat(c){S.bahanCat=c;reR('bahan')}
+
+// ═══════════════════════════════════════════════════════════════
+// PAGE: HPP
+// ═══════════════════════════════════════════════════════════════
+function rHPP(){
+  if(!S.products.length)return`
+    <div class="empty" style="padding-top:60px">
+      <div class="empty-icon">☕</div>
+      <div style="font-size:15px;font-weight:700;color:var(--cream);margin-bottom:6px">Belum ada produk</div>
+      <div style="margin-bottom:16px;font-size:13px">Tambahkan menu kopi pertama kamu</div>
+      <button class="btn btn-amber" style="width:auto;padding:10px 22px" onclick="openAddProd()">+ Tambah Produk</button>
+    </div>`;
+
+  const cats=[...new Set(S.products.map(p=>p.category))];
+  return `
+  <div style="display:flex;justify-content:space-between;align-items:center">
+    <div><div style="font-size:18px;font-weight:800">Hitung HPP Produk</div>
+    <div style="font-size:12px;color:var(--muted)">${S.products.length} produk · margin ideal 30–60%</div></div>
+    <button class="btn btn-amber" style="width:auto;padding:8px 14px;font-size:13px" onclick="openAddProd()">+ Produk</button>
+  </div>
+  ${cats.map(cat=>{
+    const prods=S.products.filter(p=>p.category===cat);
+    return `<div>
+      <div style="font-size:12px;font-weight:700;color:var(--amber);margin-bottom:8px;display:flex;align-items:center;gap:6px">
+        <span style="width:3px;height:13px;background:var(--amber);border-radius:2px;display:inline-block"></span>${cat}
+      </div>
+      ${prods.map(p=>{
+        const hpp=calcHPP(p),m=calcMargin(p),mc=mCol(m);
+        return `<div class="prod-card">
+          <div class="prod-head">
+            <div><div style="font-size:15px;font-weight:700;color:var(--cream)">☕ ${p.name}</div>
+            <div style="font-size:11px;color:var(--muted);margin-top:1px">${p.category}</div></div>
+            <div style="text-align:right">
+              <div style="font-size:14px;font-weight:800;color:var(--amber)">${IDR(p.sellPrice)}</div>
+              <span class="chip" style="background:${mc}20;color:${mc};margin-top:3px">${m.toFixed(1)}% · ${mLbl(m)}</span>
+            </div>
+          </div>
+          <div style="background:var(--espresso);border-radius:8px;padding:9px 10px;margin-bottom:8px">
+            ${p.ingredients.map(i=>`
+              <div style="display:flex;justify-content:space-between;font-size:12px;padding:2px 0;color:var(--muted)">
+                <span>${i.name} <span style="opacity:.65">(${i.qty} ${i.unit} × ${IDRX(i.pricePerUnit)})</span></span>
+                <span style="color:var(--soft);font-weight:600">${IDR(i.qty*i.pricePerUnit)}</span>
+              </div>`).join('')}
+            <div class="divider" style="margin:6px 0"></div>
+            <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--muted)"><span>Tenaga Kerja</span><span style="color:var(--soft)">${IDR(p.labor||0)}</span></div>
+            <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--muted)"><span>Overhead</span><span style="color:var(--soft)">${IDR(p.overhead||0)}</span></div>
+            <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--muted)"><span>Packaging</span><span style="color:var(--soft)">${IDR(p.packaging||0)}</span></div>
+            <div class="divider" style="margin:6px 0"></div>
+            <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:700">
+              <span style="color:var(--cream)">HPP Total</span><span style="color:var(--amber)">${IDR(hpp)}</span>
+            </div>
+          </div>
+          <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:3px">
+            <span style="color:var(--muted)">Margin Kotor</span>
+            <span style="font-weight:700;color:${mc}">${IDR(p.sellPrice-hpp)}</span>
+          </div>
+          <div class="mbar-wrap"><div class="mbar" style="width:${Math.min(m,100)}%;background:${mc}"></div></div>
+          <div class="prod-actions">
+            <button class="btn btn-ghost btn-sm" style="flex:1" onclick="openEditProd(${p.id})">✏️ Edit</button>
+            <button class="btn btn-sm" style="flex:1;background:var(--red)15;color:var(--red);border:1px solid var(--red)30" onclick="delProd(${p.id})">🗑️ Hapus</button>
+          </div>
+        </div>`;
+      }).join('')}
+    </div>`;
+  }).join('')}`;
+}
+
+// ─────────────── PRODUCT MODAL ─────────────────────────────────
+let _ep=null;
+function openAddProd(){_ep={id:null,name:'',category:'Hot Coffee',sellPrice:0,ingredients:[],labor:0,overhead:0,packaging:0};showProdModal()}
+function openEditProd(id){_ep=JSON.parse(JSON.stringify(S.products.find(p=>p.id===id)));showProdModal()}
+
+function ingHTML(ing,i){
+  const opts=S.bahans.map(b=>{
+    const ppb=hpp_perBase(b),bu=baseUnit(b.buyUnit);
+    return`<option value="${b.id}" ${ing.bahanId===b.id?'selected':''}>${CAT_ICONS[b.category]||''} ${b.name} — ${IDRX(ppb)}/${bu}</option>`;
+  }).join('');
+
+  return`<div class="ing-block" id="ib${i}">
+    <div style="display:flex;gap:6px;align-items:center">
+      <select class="inp" style="flex:1;font-size:12px" onchange="pickBahan(${i},+this.value)">
+        <option value="0">— Pilih dari master bahan —</option>
+        ${opts}
+      </select>
+      <button onclick="rmIng(${i})" style="background:var(--red)15;border:none;color:var(--red);width:34px;height:40px;border-radius:8px;font-size:16px;cursor:pointer;flex-shrink:0">✕</button>
+    </div>
+    ${ing.bahanId?`
+    <div class="ing-detail">
+      <div style="font-size:11px;color:var(--muted);margin-bottom:7px">📐 Berapa banyak dipakai di 1 porsi menu ini?</div>
+      <div style="display:flex;gap:7px;align-items:center">
+        <input class="inp" type="number" style="flex:2;font-size:14px;text-align:right" value="${ing.qty||''}"
+          oninput="_ep.ingredients[${i}].qty=+this.value;updIng(${i})" placeholder="0"/>
+        <span style="color:var(--soft);font-size:14px;font-weight:700;flex-shrink:0">${ing.unit}</span>
+        <div style="flex:1.2;text-align:right;border-left:1px solid var(--border);padding-left:8px">
+          <div style="font-size:10px;color:var(--muted)">Harga per ${ing.unit}</div>
+          <div style="font-size:12px;color:var(--amber);font-weight:700">${IDRX(ing.pricePerUnit)}</div>
+        </div>
+      </div>
+      <div style="background:var(--espresso);border-radius:7px;padding:8px 10px;margin-top:8px">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <div style="font-size:11px;color:var(--muted)" id="if${i}">
+            ${ing.qty?`${ing.qty} ${ing.unit} × ${IDRX(ing.pricePerUnit)}`:'Isi qty di atas'}
+          </div>
+          <div style="font-size:14px;font-weight:900;color:var(--green)" id="is${i}">
+            ${ing.qty&&ing.pricePerUnit?IDR(ing.qty*ing.pricePerUnit):'—'}
+          </div>
+        </div>
+      </div>
+    </div>`:`<div style="font-size:12px;color:var(--muted);text-align:center;padding:8px 0">Pilih bahan dari dropdown</div>`}
+  </div>`;
+}
+
+function showProdModal(){
+  const p=_ep;
+  openModal(`<div class="modal-box">
+    <div class="modal-head">
+      <span class="modal-title">${p.id?'Edit':'Tambah'} Produk</span>
+      <button class="modal-x" onclick="closeModal()">✕</button>
+    </div>
+    <div class="grid2" style="margin-bottom:11px">
+      <div><label class="lbl">Nama Produk</label>
+        <input class="inp" value="${p.name}" oninput="_ep.name=this.value" placeholder="Contoh: Es Kopi Susu..."/></div>
+      <div><label class="lbl">Kategori</label>
+        <select class="inp" onchange="_ep.category=this.value">
+          ${PROD_CATS.map(c=>`<option ${p.category===c?'selected':''}>${c}</option>`).join('')}
+        </select></div>
+    </div>
+    <div class="field"><label class="lbl">Harga Jual (Rp)</label>
+      <input class="inp" type="number" value="${p.sellPrice||''}" oninput="_ep.sellPrice=+this.value;updHPPPrev()" placeholder="0"/></div>
+    <div class="sec" style="margin-top:4px">🧂 Bahan Baku</div>
+    <div id="ing-list">${p.ingredients.length?p.ingredients.map((g,i)=>ingHTML(g,i)).join('')
+      :`<div style="text-align:center;color:var(--muted);font-size:13px;padding:12px 0">Klik "+ Tambah Bahan" lalu pilih dari master bahan baku</div>`}</div>
+    <button class="btn btn-ghost" style="font-size:12px;padding:9px;margin-bottom:12px" onclick="addIng()">+ Tambah Bahan</button>
+    <div class="grid2" style="margin-bottom:12px">
+      <div class="field" style="margin:0"><label class="lbl">Tenaga Kerja (Rp)</label>
+        <input class="inp" type="number" value="${p.labor||''}" oninput="_ep.labor=+this.value;updHPPPrev()" placeholder="0"/></div>
+      <div class="field" style="margin:0"><label class="lbl">Overhead (Rp)</label>
+        <input class="inp" type="number" value="${p.overhead||''}" oninput="_ep.overhead=+this.value;updHPPPrev()" placeholder="0"/></div>
+      <div class="field" style="margin:0"><label class="lbl">Packaging (Rp)</label>
+        <input class="inp" type="number" value="${p.packaging||''}" oninput="_ep.packaging=+this.value;updHPPPrev()" placeholder="0"/></div>
+      <div style="background:var(--espresso);border-radius:9px;padding:10px;display:flex;flex-direction:column;justify-content:center">
+        <div style="font-size:10px;color:var(--muted)">Estimasi HPP</div>
+        <div style="font-size:18px;font-weight:800;color:var(--amber)" id="hpp-prev">${IDR(calcHPP(p))}</div>
+        <div style="font-size:11px;margin-top:2px" id="mg-prev">
+          ${p.sellPrice>0?`<span style="color:${mCol(calcMargin(p))}">Margin: ${calcMargin(p).toFixed(1)}%</span>`:''}
+        </div>
+      </div>
+    </div>
+    <button class="btn btn-amber" onclick="saveProd()">💾 Simpan Produk</button>
+  </div>`);
+}
+
+function pickBahan(i,id){
+  const b=S.bahans.find(x=>x.id===id);
+  if(!b){_ep.ingredients[i]={bahanId:null,name:'',qty:0,unit:'g',pricePerUnit:0};}
+  else{
+    const ppb=hpp_perBase(b);
+    _ep.ingredients[i]={bahanId:b.id,name:b.name,qty:_ep.ingredients[i].qty||0,unit:baseUnit(b.buyUnit),pricePerUnit:ppb};
+  }
+  document.getElementById('ing-list').innerHTML=_ep.ingredients.map((g,j)=>ingHTML(g,j)).join('');
+  updHPPPrev();
+}
+function updIng(i){
+  const g=_ep.ingredients[i];
+  const sf=document.getElementById('is'+i),ff=document.getElementById('if'+i);
+  if(sf)sf.textContent=g.qty&&g.pricePerUnit?IDR(g.qty*g.pricePerUnit):'—';
+  if(ff)ff.textContent=g.qty?`${g.qty} ${g.unit} × ${IDRX(g.pricePerUnit)}`:'Isi qty di atas';
+  updHPPPrev();
+}
+function addIng(){
+  _ep.ingredients.push({bahanId:null,name:'',qty:0,unit:'g',pricePerUnit:0});
+  document.getElementById('ing-list').innerHTML=_ep.ingredients.map((g,i)=>ingHTML(g,i)).join('');
+}
+function rmIng(i){
+  _ep.ingredients.splice(i,1);
+  const el=document.getElementById('ing-list');
+  el.innerHTML=_ep.ingredients.length?_ep.ingredients.map((g,j)=>ingHTML(g,j)).join('')
+    :`<div style="text-align:center;color:var(--muted);font-size:13px;padding:12px 0">Klik "+ Tambah Bahan" lalu pilih dari master bahan baku</div>`;
+  updHPPPrev();
+}
+function updHPPPrev(){
+  const h=calcHPP(_ep);
+  const pv=document.getElementById('hpp-prev'),mp=document.getElementById('mg-prev');
+  if(pv)pv.textContent=IDR(h);
+  if(mp)mp.innerHTML=_ep.sellPrice>0?`<span style="color:${mCol(calcMargin(_ep))}">Margin: ${calcMargin(_ep).toFixed(1)}%</span>`:'';
+}
+function saveProd(){
+  if(!_ep.name.trim())return alert('Nama produk wajib diisi');
+  if(_ep.id)S.products[S.products.findIndex(p=>p.id===_ep.id)]=_ep;
+  else{_ep.id=uid();S.products.push(_ep)}
+  persist();closeModal();render();
+}
+function delProd(id){
+  if(!confirm('Hapus produk ini?'))return;
+  S.products=S.products.filter(p=>p.id!==id);
+  persist();reR('hpp');
+}
+
+// ═══════════════════════════════════════════════════════════════
+// PAGE: BEP
+// ═══════════════════════════════════════════════════════════════
+function rBEP(){
+  const tfc=totalFC(),sp=avgSP(),h=avgHPP();
+  const cont=sp-h,contR=sp>0?cont/sp:0;
+  const bu=bepUnits(),br=bepRev(),bd=bepDay();
+  const ok=sp>h&&S.products.length>0;
+
+  const fcRows=S.bep.fixedCosts.map((fc,i)=>`
+    <div style="display:flex;gap:6px;align-items:center;margin-bottom:8px">
+      <input class="inp" style="flex:3;font-size:13px" value="${fc.name}" oninput="S.bep.fixedCosts[${i}].name=this.value;persist()" placeholder="Nama biaya..."/>
+      <input class="inp" type="number" style="flex:2;font-size:13px;text-align:right" value="${fc.amount||''}" oninput="S.bep.fixedCosts[${i}].amount=+this.value;persist();reR('bep')" placeholder="0"/>
+      <select class="inp" style="flex:1.3;font-size:11px;padding:10px 5px" onchange="S.bep.fixedCosts[${i}].period=this.value;persist()">
+        <option value="bulan" ${fc.period==='bulan'?'selected':''}>/bln</option>
+        <option value="tahun" ${fc.period==='tahun'?'selected':''}>/thn</option>
+      </select>
+      <button onclick="S.bep.fixedCosts.splice(${i},1);persist();reR('bep')" style="background:var(--red)15;border:none;color:var(--red);width:34px;height:40px;border-radius:8px;font-size:16px;cursor:pointer;flex-shrink:0">✕</button>
+    </div>`).join('');
+
+  const res=!S.products.length
+    ?`<div class="info-box" style="border-color:var(--amber)">⚠️ Tambahkan produk di tab HPP dulu.</div>`
+    :!ok
+    ?`<div class="info-box" style="border-color:var(--red)">⚠️ Harga jual rata-rata ≤ HPP. Naikkan harga jual atau kurangi biaya produksi.</div>`
+    :`<div style="background:var(--card2);border:1px solid var(--amber);border-radius:12px;padding:14px">
+      <div style="font-size:11px;color:var(--amber);font-weight:700;margin-bottom:10px;text-transform:uppercase;letter-spacing:.06em">📊 Hasil BEP</div>
+      <div class="bep-row"><span style="color:var(--soft)">Avg. Harga Jual</span><span style="font-weight:700;color:var(--green)">${IDR(sp)}</span></div>
+      <div class="bep-row"><span style="color:var(--soft)">Avg. HPP</span><span style="font-weight:700;color:var(--red)">${IDR(h)}</span></div>
+      <div class="bep-row"><span style="color:var(--soft)">Kontribusi Margin</span><span style="font-weight:700;color:var(--amber)">${IDR(cont)} (${(contR*100).toFixed(1)}%)</span></div>
+      <div class="bep-row"><span style="color:var(--soft)">Total Biaya Tetap</span><span style="font-weight:700;color:var(--cream)">${IDR(tfc)}</span></div>
+      <div style="background:var(--espresso);border-radius:10px;padding:12px;margin:10px 0">
+        <div style="text-align:center;font-size:10px;color:var(--muted);margin-bottom:8px;text-transform:uppercase;letter-spacing:.06em">Break Even Point</div>
+        <div class="grid2">
+          <div style="text-align:center;background:var(--card2);border-radius:9px;padding:10px">
+            <div style="font-size:10px;color:var(--muted);margin-bottom:3px">Min. Porsi / Bulan</div>
+            <div style="font-size:22px;font-weight:900;color:var(--amber)">${Nf(Math.ceil(bu))}</div>
+          </div>
+          <div style="text-align:center;background:var(--card2);border-radius:9px;padding:10px">
+            <div style="font-size:10px;color:var(--muted);margin-bottom:3px">Min. Omset / Bulan</div>
+            <div style="font-size:13px;font-weight:900;color:var(--amber);line-height:1.3;margin-top:4px">${IDR(br)}</div>
+          </div>
+          <div style="text-align:center;background:var(--card2);border-radius:9px;padding:10px">
+            <div style="font-size:10px;color:var(--muted);margin-bottom:3px">Min. Porsi / Hari</div>
+            <div style="font-size:22px;font-weight:900;color:var(--green)">${Math.ceil(bd)}</div>
+          </div>
+          <div style="text-align:center;background:var(--card2);border-radius:9px;padding:10px">
+            <div style="font-size:10px;color:var(--muted);margin-bottom:3px">Min. Omset / Hari</div>
+            <div style="font-size:13px;font-weight:900;color:var(--green);line-height:1.3;margin-top:4px">${IDR(br/(S.bep.targetDays||26))}</div>
+          </div>
+        </div>
+        <div style="text-align:center;font-size:12px;color:var(--muted);margin-top:8px">Asumsi <strong style="color:var(--soft)">${S.bep.targetDays} hari/bulan</strong></div>
+      </div>
+      <div style="font-size:12px;color:var(--soft);line-height:1.7">
+        🎯 Jual minimal <strong style="color:var(--amber)">${Math.ceil(bd)} porsi/hari</strong> agar semua biaya tetap tertutup. Penjualan di atas itu = <strong style="color:var(--green)">keuntungan murni</strong>.
+      </div>
+    </div>`;
+
+  return `
+  <div style="font-size:18px;font-weight:800">Break Even Point</div>
+  <div class="card">
+    <div class="sec">📌 Biaya Tetap Bulanan</div>
+    ${fcRows}
+    <button class="btn btn-ghost" style="font-size:13px;padding:9px;margin-bottom:10px" onclick="S.bep.fixedCosts.push({id:uid(),name:'',amount:0,period:'bulan'});persist();reR('bep')">+ Biaya Tetap</button>
+    <div class="divider" style="margin-bottom:10px"></div>
+    <div style="display:flex;justify-content:space-between">
+      <span style="font-size:13px;font-weight:700;color:var(--cream)">Total Biaya Tetap</span>
+      <span style="font-size:15px;font-weight:800;color:var(--amber)">${IDR(tfc)}</span>
+    </div>
+  </div>
+  <div class="card">
+    <div class="sec">📅 Hari Operasional</div>
+    <label class="lbl">Hari buka per bulan</label>
+    <input class="inp" type="number" value="${S.bep.targetDays}" min="1" max="31" oninput="S.bep.targetDays=+this.value||26;persist();reR('bep')"/>
+  </div>
+  <div class="card">${res}</div>`;
+}
+
+// ═══════════════════════════════════════════════════════════════
+// PAGE: SUMMARY
+// ═══════════════════════════════════════════════════════════════
+function rSummary(){
+  const tfc=totalFC(),sp=avgSP(),h=avgHPP();
+  const bu=bepUnits(),br=bepRev(),bd=bepDay();
+  const ok=sp>h&&S.products.length>0;
+  const sorted=[...S.products].sort((a,b)=>calcMargin(b)-calcMargin(a));
+  const avgM=sorted.length?sorted.reduce((s,p)=>s+calcMargin(p),0)/sorted.length:0;
+
+  return `
+  <div style="font-size:18px;font-weight:800">Ringkasan Usaha</div>
+  <div style="text-align:center;font-size:14px;font-weight:700;color:var(--amber)">${S.shopName}</div>
+  <div class="grid2">
+    <div class="stat"><div class="stat-lbl">Total Produk</div><div class="stat-val" style="color:var(--amber)">${S.products.length}</div><div class="stat-sub">menu</div></div>
+    <div class="stat"><div class="stat-lbl">Total Bahan</div><div class="stat-val" style="color:var(--soft)">${S.bahans.length}</div><div class="stat-sub">di master</div></div>
+    <div class="stat"><div class="stat-lbl">Biaya Tetap/Bln</div><div class="stat-val" style="color:var(--red);font-size:13px">${IDR(tfc)}</div></div>
+    <div class="stat"><div class="stat-lbl">Avg. Margin</div><div class="stat-val" style="color:${mCol(avgM)}">${avgM.toFixed(1)}%</div></div>
+  </div>
+  ${ok?`<div class="card card-accent">
+    <div class="sec" style="color:var(--amber)">🎯 Target Harian BEP</div>
+    <div class="grid2">
+      <div style="text-align:center;background:var(--espresso);border-radius:10px;padding:12px">
+        <div style="font-size:10px;color:var(--muted);margin-bottom:3px">Min. Porsi/Hari</div>
+        <div style="font-size:28px;font-weight:900;color:var(--amber)">${Math.ceil(bd)}</div>
+      </div>
+      <div style="text-align:center;background:var(--espresso);border-radius:10px;padding:12px">
+        <div style="font-size:10px;color:var(--muted);margin-bottom:3px">Min. Omset/Hari</div>
+        <div style="font-size:14px;font-weight:900;color:var(--green);line-height:1.3;margin-top:4px">${IDR(br/(S.bep.targetDays||26))}</div>
+      </div>
+    </div>
+    <div style="font-size:12px;color:var(--muted);margin-top:8px">BEP/Bulan: <strong style="color:var(--amber)">${Nf(Math.ceil(bu))} porsi · ${IDR(br)}</strong></div>
+  </div>`:`<div class="info-box" style="border-color:var(--amber)">⚠️ Lengkapi data produk & biaya tetap untuk melihat BEP</div>`}
+  ${sorted.length>=2?`<div class="card">
+    <div class="sec">🏆 Margin Produk</div>
+    <div class="grid2">
+      <div style="background:var(--espresso);border-radius:9px;padding:11px">
+        <div style="font-size:10px;color:var(--green);font-weight:700;margin-bottom:4px">⬆ TERTINGGI</div>
+        <div style="font-size:13px;font-weight:700;color:var(--cream)">${sorted[0].name}</div>
+        <div style="font-size:16px;color:var(--green);font-weight:800;margin-top:3px">${calcMargin(sorted[0]).toFixed(1)}%</div>
+      </div>
+      <div style="background:var(--espresso);border-radius:9px;padding:11px">
+        <div style="font-size:10px;color:var(--red);font-weight:700;margin-bottom:4px">⬇ TERENDAH</div>
+        <div style="font-size:13px;font-weight:700;color:var(--cream)">${sorted[sorted.length-1].name}</div>
+        <div style="font-size:16px;font-weight:800;color:${mCol(calcMargin(sorted[sorted.length-1]))};margin-top:3px">${calcMargin(sorted[sorted.length-1]).toFixed(1)}%</div>
+      </div>
+    </div>
+  </div>`:''}
+  ${sorted.length?`<div class="card">
+    <div class="sec">📋 Semua Produk</div>
+    <table style="width:100%;border-collapse:collapse;font-size:12px">
+      <thead><tr style="border-bottom:1px solid var(--border)">
+        <th style="padding:7px 6px;text-align:left;color:var(--muted);font-weight:600;font-size:11px">Produk</th>
+        <th style="padding:7px 6px;text-align:right;color:var(--muted);font-weight:600;font-size:11px">HPP</th>
+        <th style="padding:7px 6px;text-align:right;color:var(--muted);font-weight:600;font-size:11px">Jual</th>
+        <th style="padding:7px 6px;text-align:right;color:var(--muted);font-weight:600;font-size:11px">Margin</th>
+      </tr></thead>
+      <tbody>${sorted.map(p=>{const hpp=calcHPP(p),m=calcMargin(p);return`<tr style="border-bottom:1px solid var(--border)">
+        <td style="padding:8px 6px;font-size:13px;font-weight:500">${p.name}</td>
+        <td style="padding:8px 6px;text-align:right;font-size:11px;color:var(--soft)">${IDR(hpp)}</td>
+        <td style="padding:8px 6px;text-align:right;font-size:11px;color:var(--amber)">${IDR(p.sellPrice)}</td>
+        <td style="padding:8px 6px;text-align:right"><span style="font-size:12px;font-weight:700;color:${mCol(m)}">${m.toFixed(1)}%</span></td>
+      </tr>`;}).join('')}</tbody>
+    </table>
+  </div>`:''}`;
+}
+
+// ─────────────── MODAL SYSTEM ──────────────────────────────────
+function openModal(html){document.getElementById('modal-root').innerHTML=`<div class="modal-overlay" id="mov" onclick="if(event.target.id==='mov')closeModal()">${html}</div>`}
+function closeModal(){document.getElementById('modal-root').innerHTML=''}
+
+// ─────────────── SHOP NAME ─────────────────────────────────────
+function toggleEditName(){
+  document.getElementById('shop-display').style.display='none';
+  document.getElementById('shop-edit-form').style.display='flex';
+  document.getElementById('shop-name-input').value=S.shopName;
+  document.getElementById('shop-name-input').focus();
+}
+function cancelEditName(){
+  document.getElementById('shop-display').style.display='flex';
+  document.getElementById('shop-edit-form').style.display='none';
+}
+function saveShopName(){
+  S.shopName=document.getElementById('shop-name-input').value.trim()||'My Coffee Shop';
+  persist();cancelEditName();render();
+}
+function gotoPage(p){S.page=p;render()}
+
+// ─────────────── INIT ──────────────────────────────────────────
+render();
+</script>
+
+<script>
+if('serviceWorker' in navigator){
+  window.addEventListener('load', ()=>{
+    navigator.serviceWorker.register('./sw.js').then(r=>{
+      console.log('SW registered:', r.scope);
+    }).catch(e=>console.log('SW error:',e));
+  });
+}
+</script>
+</body>
+</html>
